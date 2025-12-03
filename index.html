@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>To-Do List</title>
+  <style>
+    /* ===== Basic Page Styling ===== */
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+      color: #333;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      color: white;
+      text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
+      margin-bottom: 20px;
+      font-size: 2.5em;
+    }
+
+    /* ===== Form Styling ===== */
+    .task-form {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      width: 100%;
+      max-width: 500px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .task-form input,
+    .task-form textarea {
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 1em;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+
+    .task-form input:focus,
+    .task-form textarea:focus {
+      border-color: #2575fc;
+    }
+
+    .task-form button {
+      background: #2575fc;
+      color: white;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 15px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .task-form button:hover {
+      background: #1b5fd3;
+    }
+
+    /* ===== Task List ===== */
+    #taskList {
+      margin-top: 30px;
+      width: 100%;
+      max-width: 600px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .task {
+      background: white;
+      border-radius: 10px;
+      padding: 15px 20px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .task-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .task h3 {
+      margin: 0;
+      color: #222;
+    }
+
+    .task p {
+      margin: 8px 0;
+      color: #555;
+    }
+
+    .task.completed h3,
+    .task.completed p {
+      text-decoration: line-through;
+      color: gray;
+    }
+
+    /* ===== Buttons ===== */
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .btn {
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.9em;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-complete {
+      background-color: #4caf50;
+      color: white;
+    }
+
+    .btn-edit {
+      background-color: #ff9800;
+      color: white;
+    }
+
+    .btn-delete {
+      background-color: #f44336;
+      color: white;
+    }
+
+    .btn:hover {
+      opacity: 0.9;
+      transform: scale(1.05);
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 600px) {
+      .task-form, #taskList {
+        width: 90%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>To-Do List</h1>
+
+  <div class="task-form">
+    <input type="text" id="taskTitle" placeholder="Enter task title" />
+    <textarea id="taskDescription" rows="3" placeholder="Enter task description"></textarea>
+    <button id="addTaskBtn">Add Task</button>
+  </div>
+
+  <div id="taskList"></div>
+
+  <script>
+    // Get Elements
+    const addTaskBtn = document.getElementById('addTaskBtn');
+    const taskTitle = document.getElementById('taskTitle');
+    const taskDescription = document.getElementById('taskDescription');
+    const taskList = document.getElementById('taskList');
+
+    // Add Task
+    addTaskBtn.addEventListener('click', () => {
+      const title = taskTitle.value.trim();
+      const description = taskDescription.value.trim();
+
+      if (!title || !description) {
+        alert('Please enter both title and description!');
+        return;
+      }
+
+      const taskDiv = document.createElement('div');
+      taskDiv.classList.add('task');
+
+      const taskContent = document.createElement('div');
+      taskContent.innerHTML = `
+        <h3>${title}</h3>
+        <p>${description}</p>
+      `;
+
+      const btnGroup = document.createElement('div');
+      btnGroup.classList.add('btn-group');
+
+      const completeBtn = document.createElement('button');
+      completeBtn.classList.add('btn', 'btn-complete');
+      completeBtn.textContent = 'Mark as Completed';
+
+      const editBtn = document.createElement('button');
+      editBtn.classList.add('btn', 'btn-edit');
+      editBtn.textContent = 'Edit';
+
+      const deleteBtn = document.createElement('button');
+      deleteBtn.classList.add('btn', 'btn-delete');
+      deleteBtn.textContent = 'Delete';
+
+      btnGroup.appendChild(completeBtn);
+      btnGroup.appendChild(editBtn);
+      btnGroup.appendChild(deleteBtn);
+
+      taskDiv.appendChild(taskContent);
+      taskDiv.appendChild(btnGroup);
+      taskList.appendChild(taskDiv);
+
+      // Reset inputs
+      taskTitle.value = '';
+      taskDescription.value = '';
+
+      // Mark as Completed
+      completeBtn.addEventListener('click', () => {
+        taskDiv.classList.toggle('completed');
+        if (taskDiv.classList.contains('completed')) {
+          completeBtn.textContent = 'Mark as Incomplete';
+        } else {
+          completeBtn.textContent = 'Mark as Completed';
+        }
+      });
+
+      // Delete Task
+      deleteBtn.addEventListener('click', () => {
+        taskList.removeChild(taskDiv);
+      });
+
+      // Edit Task
+      editBtn.addEventListener('click', () => {
+        if (editBtn.textContent === 'Edit') {
+          const currentTitle = taskContent.querySelector('h3').textContent;
+          const currentDesc = taskContent.querySelector('p').textContent;
+
+          taskContent.innerHTML = `
+            <input type="text" value="${currentTitle}" class="edit-title" />
+            <textarea class="edit-desc" rows="3">${currentDesc}</textarea>
+          `;
+
+          editBtn.textContent = 'Save';
+          editBtn.style.backgroundColor = '#2196f3';
+        } else {
+          const newTitle = taskContent.querySelector('.edit-title').value;
+          const newDesc = taskContent.querySelector('.edit-desc').value;
+
+          taskContent.innerHTML = `
+            <h3>${newTitle}</h3>
+            <p>${newDesc}</p>
+          `;
+
+          editBtn.textContent = 'Edit';
+          editBtn.style.backgroundColor = '#ff9800';
+        }
+      });
+    });
+  </script>
+</body>
+</html>
